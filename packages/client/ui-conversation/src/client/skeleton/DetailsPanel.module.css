@@ -1,13 +1,16 @@
-/* Details third column, minimal fill: header (name + close) over a
-   scrolling body of Input/Output code sections. Panel width/squeeze belongs
-   to layout; this fills whatever the column gives. */
+/* Details third column, minimal fill: header (title only — the panel is
+   pinned open, so there is no close button) over a scrolling body of
+   Input/Output code sections. Panel width/squeeze belongs to layout; this
+   fills whatever the column gives. */
 
 .root {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
   min-width: 0;
-  border-left: 1px solid var(--dsw-alias-border-l2);
+  min-height: 0;
+  /* The seam is the details column's own border-left; a stacked status
+     panel above would otherwise double it. */
   background: var(--dsw-alias-bg-base);
 }
 
@@ -30,23 +33,6 @@
   color: var(--dsw-alias-label-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--dsw-alias-label-secondary);
-  cursor: pointer;
-}
-
-.close:hover {
-  background: var(--dsw-alias-interactive-bg-hover);
 }
 
 .body {

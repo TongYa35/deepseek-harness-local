@@ -1,6 +1,7 @@
 // Keyless browser regression for the details column's default visibility and Session ownership.
-// The shipped composition starts closed after selection and reload, retains an explicitly opened width through
-// unselected states, and closes it only when a different Session takes ownership.
+// The shipped composition starts open at the contract default after selection and reload,
+// closes it when a different Session takes ownership, and reopens through the persistent
+// right-edge strip that stays mounted while the column is closed.
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -88,7 +89,7 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await scaffold?.close()
   })
 
-  it('starts and reloads closed, then stays closed across Session ownership changes', async () => {
+  it('starts and reloads open at the default width, closes on Session ownership changes', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-details-session-lifecycle'))
     const settled = scaffold.whenTurnSettled()
     const input = page.locator('textarea').first()
@@ -97,8 +98,8 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await settled
     await page.getByText('LIGHTHOUSE', { exact: true }).waitFor({ timeout: 15_000 })
 
-    await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBe(0)
-    expect(await page.getByText('Details', { exact: true }).isVisible()).toBe(false)
+    await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBe(360)
+    expect(await page.getByText('Details', { exact: true }).isVisible()).toBe(true)
     await compareOrRefreshGolden(HANDLES_EXPECTED, await handleSnapshot(page), MODE)
 
     const sidebarBefore = await sidebarTrack(page)
@@ -117,8 +118,8 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     await appFrame(page).waitFor({ timeout: 30_000 })
     await page.getByText('LIGHTHOUSE', { exact: true }).waitFor({ timeout: 15_000 })
-    await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBe(0)
-    expect(await page.getByText('Details', { exact: true }).isVisible()).toBe(false)
+    await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBe(360)
+    expect(await page.getByText('Details', { exact: true }).isVisible()).toBe(true)
 
     await page.getByRole('button', { name: /^(?:New session|新.*会话)$/ }).last().click()
     await page.getByText('Into the Unknown', { exact: false }).waitFor({ timeout: 15_000 })
@@ -145,6 +146,18 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await seeded.click()
     await page.getByText('DONE', { exact: true }).waitFor({ timeout: 15_000 })
     await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBe(0)
+
+    // The closed column reopens through its persistent right-edge strip.
+    const detailsStrip = page.locator('[data-side="details"]')
+    const detailsBox = await detailsStrip.boundingBox()
+    expect(detailsBox).not.toBeNull()
+    const stripX = detailsBox!.x + detailsBox!.width / 2
+    await page.mouse.move(stripX, detailsBox!.y + 300)
+    await page.mouse.down()
+    await page.mouse.move(stripX - 80, detailsBox!.y + 300, { steps: 6 })
+    await page.mouse.up()
+    await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBeGreaterThan(0)
+
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])
     await assertFixtureInventory(SNAPSHOT_DIR, ['handles.expected.md'])

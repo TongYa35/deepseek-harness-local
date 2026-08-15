@@ -1,13 +1,16 @@
 /**
  * Pure concession-chain column solver for the three-column AppFrame.
  * Chain order is fixed by contract: keep center >= CENTER_MIN by shrinking
- * details, then auto-closing it (derived zero width — preferred width
- * preferences are never rewritten, so widening the window restores them).
- * The sidebar never concedes: its rendered width is always the drag
- * preference (or the collapsed rail), and center absorbs any remaining
- * deficit as the last resort. Inputs are the layout store's plain width
- * preferences (0 = closed); a closed sidebar resolves to the fixed
- * SIDEBAR_COLLAPSED control rail while closed details resolve to zero width.
+ * details toward its minimum, then let center absorb any remaining deficit
+ * (preferred width preferences are never rewritten, so widening the window
+ * restores them). The details panel is pinned open — it never auto-closes —
+ * so the chain has no zero-width step for it: below the details minimum the
+ * center concedes exactly like it does for the sidebar. The sidebar never
+ * concedes: its rendered width is always the drag preference (or the
+ * collapsed rail). Inputs are the layout store's plain width preferences
+ * (0 = closed); a closed sidebar resolves to the fixed SIDEBAR_COLLAPSED
+ * control rail while a zero details preference resolves to zero width (the
+ * no-current-session case, where the strict details slot renders nothing).
  * The SIDEBAR_AUTO_COLLAPSE breakpoint is consumed by AppFrame, which decides
  * the effective sidebar preference before solving; the solver itself stays
  * breakpoint-free.
@@ -57,21 +60,22 @@ export function clampWidth(px: number, min: number, max: number): number {
  * @param viewport - available frame width in px.
  * @param sidebar - sidebar width preference in px (0 = closed).
  * @param details - details width preference in px (0 = closed).
- * @returns resolved widths; details 0 means visually closed (never unmounted), while a closed sidebar keeps its compact rail.
+ * @returns resolved widths; details 0 means no current session (never unmounted), while a closed sidebar keeps its compact rail.
  */
 export function computeColumns(viewport: number, sidebar: number, details: number): Columns {
   // The sidebar is fixed at its preference (or the rail) — it never concedes.
   const s = sidebar === 0 ? SIDEBAR_COLLAPSED : clampWidth(sidebar, SIDEBAR_MIN, SIDEBAR_MAX)
-  const d0 = details === 0 ? 0 : clampWidth(details, DETAILS_MIN, DETAILS_MAX)
+  const d = details === 0 ? 0 : clampWidth(details, DETAILS_MIN, DETAILS_MAX)
 
   // Step 1: everything fits at preferred widths.
-  if (s + d0 + CENTER_MIN <= viewport) return { sidebar: s, center: viewport - s - d0, details: d0 }
+  if (s + d + CENTER_MIN <= viewport) return { sidebar: s, center: viewport - s - d, details: d }
 
   // Step 2: shrink details toward its minimum.
-  const d1 = d0 === 0 ? 0 : Math.max(DETAILS_MIN, viewport - s - CENTER_MIN)
+  const d1 = d === 0 ? 0 : Math.max(DETAILS_MIN, viewport - s - CENTER_MIN)
   if (s + d1 + CENTER_MIN <= viewport) return { sidebar: s, center: CENTER_MIN, details: d1 }
 
-  // Step 3: auto-close details (derived — preferences untouched); center
-  // absorbs any remaining deficit (may drop below CENTER_MIN).
-  return { sidebar: s, center: Math.max(0, viewport - s), details: 0 }
+  // Step 3: details holds its minimum (the panel is pinned open — it never
+  // auto-closes); center absorbs any remaining deficit (may drop below
+  // CENTER_MIN, and to zero when the panels alone exceed the viewport).
+  return { sidebar: s, center: Math.max(0, viewport - s - d1), details: d1 }
 }

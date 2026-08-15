@@ -10,7 +10,7 @@
  * through the three framework shares — zero cordis or framework imports,
  * zero self-made hooks.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PropsRenderSlots, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots'
 import { computeColumns, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_DEFAULT } from './columns.ts'
@@ -98,15 +98,6 @@ export function AppFrame({
   const frameRef = useRef<HTMLDivElement | null>(null)
   const [viewport, setViewport] = useState(() => window.innerWidth)
 
-  const lastSession = useRef(detailsSession)
-  useLayoutEffect(() => {
-    if (detailsSession === undefined) return
-    if (lastSession.current !== undefined && lastSession.current !== detailsSession) {
-      actions.closeDetails()
-    }
-    lastSession.current = detailsSession
-  }, [actions, detailsSession])
-
   // Track the frame's own box (not the window): rAF-throttled ResizeObserver.
   useEffect(() => {
     const el = frameRef.current
@@ -148,16 +139,27 @@ export function AppFrame({
   // it stays frozen for the whole gesture so dx deltas do not compound.
   const sidebarBase = useRef(0)
   const detailsBase = useRef(0)
+  // A drag that starts on a derived-zero details edge (no current session)
+  // is an OPEN gesture: only a leftward pull writes the preference, while a
+  // rightward push keeps the preference untouched. The panel itself can
+  // never be closed: closeDetails is inert and setDetails clamps at
+  // DETAILS_MIN, so an open column only ever resizes.
+  const detailsClosedStart = useRef(false)
   // Track-level transitions pause for the whole gesture: eased tracks would
   // detach the column edge from the pointer (AppFrame.module.css).
   const [dragging, setDragging] = useState(false)
   const onDragEnd = useCallback(() => { setDragging(false) }, [])
   const onSidebarStart = useCallback(() => { sidebarBase.current = colsRef.current.sidebar; setDragging(true) }, [])
-  const onDetailsStart = useCallback(() => { detailsBase.current = colsRef.current.details; setDragging(true) }, [])
+  const onDetailsStart = useCallback(() => {
+    detailsClosedStart.current = colsRef.current.details === 0
+    detailsBase.current = colsRef.current.details
+    setDragging(true)
+  }, [])
   const onSidebarDrag = useCallback((dx: number) => {
     actions.setSidebar(sidebarBase.current + dx)
   }, [actions])
   const onDetailsDrag = useCallback((dx: number) => {
+    if (detailsClosedStart.current && dx >= 0) return
     actions.setDetails(detailsBase.current - dx)
   }, [actions])
 
@@ -195,7 +197,18 @@ export function AppFrame({
       </div>
       {/* The collapsed rail is fixed-width: no resize handle while closed. */}
       {!sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar} onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
-      {cols.details > 0 && <DragHandle side="details" left={viewport - cols.details} onStart={onDetailsStart} onDrag={onDetailsDrag} onEnd={onDragEnd} />}
+      {/* The details handle is a resize grip, not a close affordance: the
+          column never closes (closeDetails is inert and the drag clamps at
+          DETAILS_MIN). While no session is current it sits at the frame's
+          right edge as an inert strip (an open gesture only writes the
+          preference, which renders once a session materializes). */}
+      <DragHandle
+        side="details"
+        left={cols.details === 0 ? viewport - 4 : viewport - cols.details}
+        onStart={onDetailsStart}
+        onDrag={onDetailsDrag}
+        onEnd={onDragEnd}
+      />
     </div>
   )
 }

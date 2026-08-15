@@ -635,10 +635,9 @@ describe('DetailsPanel Output section', () => {
     expect(view.getByText('点击消息流中的工具行查看详情')).toBeTruthy()
   })
 
-  it('the close button reaches closeDetails', () => {
+  it('the details header has no close button (the panel is pinned open)', () => {
     localStorage.clear()
     const chat = createChatStore().create()
-    const closeDetails = vi.fn()
     const snap = snapshot()
     const view = render(
       <DetailsPanel
@@ -660,12 +659,11 @@ describe('DetailsPanel Output section', () => {
         useProjection={(() => undefined)}
         useStore={bindSnapshotSelector(chat)}
         actions={chat.actions}
-        closeDetails={closeDetails}
+        closeDetails={vi.fn()}
         t={t}
       />,
     )
-    fireEvent.click(view.getByRole('button', { name: '关闭详情' }))
-    expect(closeDetails).toHaveBeenCalledTimes(1)
+    expect(view.queryByRole('button', { name: '关闭详情' })).toBeNull()
   })
 
   it('a non-text result block renders as JSON, and an empty result falls back to its error', () => {

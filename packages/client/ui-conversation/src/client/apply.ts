@@ -443,6 +443,7 @@ export function apply(ctx: Context): void {
 
   slots.register({
     name: 'details',
+    id: 'tool-details',
     locale: NS,
     children: {
       'conversation.details.tool': { kind: 'single', scope: 'session' },
