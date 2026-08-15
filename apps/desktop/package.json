@@ -1,0 +1,30 @@
+{
+  "name": "@deepseek-ai/dsh-desktop",
+  "description": "Electron desktop shell: spawns the dsh web host on a loopback port and opens the existing browser GUI in a native window",
+  "version": "0.1.0-rc.5",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "directory": "apps/desktop"
+  },
+  "type": "module",
+  "main": "lib/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsdown",
+    "build:icon": "node scripts/build-icon.mjs",
+    "dev": "pnpm run build && electron .",
+    "package:dir": "pnpm run build && electron-builder --dir"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/dsh": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^41.8.0",
+    "electron-builder": "^26.15.6",
+    "tsdown": "^0.15.0",
+    "typescript": "^6.0.3"
+  }
+}

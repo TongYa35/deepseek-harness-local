@@ -40,6 +40,12 @@ peerDependencyRules:
 allowBuilds:
   esbuild: true
   lefthook: true
+  # Electron downloads its binary in a postinstall script; the desktop shell
+  # (apps/desktop) genuinely needs it.
+  electron: true
+  # Pulled in by electron-builder; its script is a packaging convenience the
+  # desktop shell never calls at install time, so we deny it.
+  electron-winstaller: false
   # Cross-platform boundary for the persistent PTY backend, including ConPTY on Windows.
   node-pty: true
   # Pulled in by @earendil-works/pi-ai (optional LLM API backend). pnpm lists

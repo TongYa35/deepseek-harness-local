@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-15-electron-desktop-shell-cherry-visual-tokens.md
+2026-08-15-electron-desktop-shell-cherry-visual-tokens.md: 955ac16e611ccd47795f87881785b369e4ac6cca
+2026-08-15-electron-desktop-shell-cherry-visual-tokens.zh.md: ef4f8b2e40e3a49e5d92c6eb0fb4093330eecffa

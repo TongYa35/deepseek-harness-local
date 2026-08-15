@@ -77,6 +77,7 @@ pnpm run website:build  # VitePress build (doubles as dead-link check)
 pnpm dsh --profile headless "task"  # run one task from source (needs DEEPSEEK_API_KEY)
 pnpm run demo:cordis    # the agent modifies its own runtime (needs key)
 pnpm run demo:acp       # ACP automation server (needs DEEPSEEK_API_KEY)
+pnpm run desktop:dev    # Electron desktop shell over the web GUI (needs build + build:web first)
 ```
 
 ### Host sandbox failures

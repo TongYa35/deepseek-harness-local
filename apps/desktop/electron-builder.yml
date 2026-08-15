@@ -1,0 +1,16 @@
+# Packaging pipeline for the desktop shell. `--dir` (package:dir) validates
+# the layout; a shippable installer additionally needs a bundled Node runtime
+# and the @deepseek-ai/dsh closure as extraResources (see README Known
+# Limitations). The app itself ships only the compiled main process.
+appId: com.deepseek.harness
+productName: DeepSeek Harness
+directories:
+  output: dist
+files:
+  - lib/**/*.js
+  - assets/**/*
+  - package.json
+asar: true
+win:
+  target:
+    - dir
