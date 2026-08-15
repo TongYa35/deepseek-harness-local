@@ -10,6 +10,12 @@ DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的�
 
 DeepSeek Harness 目前处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
 
+## 默认分支：`master`
+
+本仓库以 `master` 作为默认分支，与上游 `deepseek-ai/deepseek-harness` 仓库保持一致。`master` 与 `main` 是同一角色的两种惯例命名——PR 合入与发版都基于默认分支。区别仅在于命名惯例：`master` 是 Git 传统的默认名，而 `main` 是 GitHub 自 2020 年起对新创建仓库采用的默认名。
+
+查看最新代码请检出 `master`。fork 或克隆中出现的 `main` 分支只是 GitHub 对新仓库的默认命名，并非本项目的集成分支；请在 `master` 基础上创建分支与提交 PR。
+
 ## 运行
 
 ### 通过 `npm` 运行

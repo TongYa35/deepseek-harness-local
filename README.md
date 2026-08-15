@@ -10,6 +10,12 @@ It uses an architecture where **everything is a plugin**, and is powered by [Cor
 
 DeepSeek Harness is currently in _developer preview_ and is iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
+## Default branch: `master`
+
+This repository uses `master` as its default branch, matching the upstream `deepseek-ai/deepseek-harness` repository. `master` and `main` are two conventional names for the same role — the default branch that pull requests merge into and releases are cut from. The difference is naming convention only: `master` is Git's traditional default name, while `main` is the default GitHub assigns to repositories created since 2020.
+
+Check out `master` for the latest code. A `main` branch in a fork or clone is GitHub's default naming for new repositories, not this project's integration branch; base your branches and pull requests on `master`.
+
 ## Run
 
 ### Run from `npm`
