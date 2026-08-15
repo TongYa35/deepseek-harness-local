@@ -43,3 +43,8 @@ worktrees/
 # local dsh runtime data (contains credentials)
 .dsh/
 .dsh[ ]/
+
+# local-only scratch and machine-specific artifacts
+.reasonix/
+deephar-data/
+dist/
